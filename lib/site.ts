@@ -48,6 +48,10 @@ export type Product = {
   short_name: string;
   /** Plain-language "who it's for" lines (no medical promises). */
   who_for?: string[];
+  /** Product page: wording for the buy-2-get-1 pack, and whether it starts selected. */
+  three_pack?: { title: string; preselect?: boolean };
+  /** One-line safety note shown right under the buy button. */
+  caution?: string;
   supplier?: { name: string; item: string; label_verified: boolean };
   isBundle: boolean;
 };

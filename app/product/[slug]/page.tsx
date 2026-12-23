@@ -42,6 +42,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const needs = cats.filter((c) => c!.slug !== "bundles");
   const primary = needs[0] ?? cats[0];
   const offer = getOffer();
+  const ships = (total: number) => (total >= Number(b.free_ship_min) ? "Free US shipping" : `+ $${Number(b.flat_shipping).toFixed(2)} US shipping`);
+  const packs = [
+    ...(!p.isBundle && offer.enabled
+      ? [{ qty: 3, title: p.three_pack?.title ?? "3 bottles", note: `${usd(p.price * 2 / 3)} each. Buy 2, get 1 free. ${ships(p.price * 2)}.`, total: p.price * 2, was: p.price * 3 }]
+      : []),
+    { qty: 1, title: p.isBundle ? "1 kit" : "1 bottle", note: `${ships(p.price)}.`, total: p.price },
+  ];
+  const [title, kind] = p.name.split(": ");
   const related = getProducts()
     .filter((x) => x.slug !== p.slug && x.isBundle === p.isBundle && x.concerns.some((c) => p.concerns.includes(c) && c !== "bundles"))
     .slice(0, 3)
@@ -65,15 +73,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               {bundle?.items.slice(0, 2).map((i) => <img key={i.sku} src={img(i.image)} alt={`${i.name} (packaging render)`} width={500} height={500} loading="lazy" decoding="async" />)}
               {!bundle && primary && <img src={img(primary.image)} alt="" width={500} height={500} loading="lazy" decoding="async" />}
               {!bundle && <img src={img("lineup-960.webp")} alt="The evenly range (packaging render)" width={500} height={500} loading="lazy" decoding="async" />}
-              <p className="ev-render-note">Bottle images are packaging renders. The printed label may look slightly different.</p>
+              <p className="ev-render-note">Packaging renders. The printed label may vary slightly.</p>
             </div>
           </div>
 
           <div className="summary entry-summary">
-            <h1 className="product_title entry-title">{p.name}</h1>
+            <h1 className="product_title entry-title">{title}{kind && <><span className="screen-reader-text">: </span><span className="ev-title-kind">{kind}</span></>}</h1>
             <p className="nn-tagline">{p.tagline}</p>
-            <p className="price">{usd(p.price)}</p>
-            {format && <p className="nn-format">{format}</p>}
+            {!card.sellable && <p className="price">{usd(p.price)}</p>}
             {bundle && bundle.items.length > 0 && (
               <div className="nn-bundle">
                 <p className="nn-bundle__title">What&apos;s in the kit</p>
@@ -81,15 +88,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                 {bundle.saving > 0 && <p className="nn-bundle__save">Worth {usd(bundle.value)} separately. <strong>You save {usd(bundle.saving)}.</strong></p>}
               </div>
             )}
-            <ul className="nn-benefits">{p.benefits.slice(0, 3).map((x) => <li key={x}>{x}</li>)}</ul>
-            {!p.isBundle && offer.enabled && (
-              <p className="ev-offer-note"><span className="nn-badge">{offer.label}</span> <span>Add any 3 formulas and <strong>the lowest-priced one is free</strong>. Applied in your cart.</span></p>
-            )}
-            <AddToCartForm product={card} priceLabel={usd(p.price)} />
+            <AddToCartForm product={card} packs={packs} preselect={p.three_pack?.preselect ? 0 : packs.length - 1} caution={p.caution} />
             <ul className="ev-ship-note">
-              <li>Free US shipping over ${b.free_ship_min}. Otherwise ${Number(b.flat_shipping).toFixed(2)}.</li>
-              <li>First order covered by our <Link href="/refund-policy/">{b.guarantee_days}-day money-back guarantee</Link>.</li>
+              <li>First order covered by our <Link href="/refund-policy/">{b.guarantee_days}-day money-back guarantee</Link>. No return needed.</li>
+              <li>Usually ships from the US in 1–2 business days. <Link href="/shipping-policy/">Shipping details</Link></li>
+              {!p.isBundle && offer.enabled && <li>Mix any 3 formulas and the lowest-priced one is still free.</li>}
             </ul>
+            <ul className="nn-benefits">{p.benefits.slice(0, 3).map((x) => <li key={x}>{x}</li>)}</ul>
+            {format && <p className="nn-format">{format} per {format.includes("powder") ? "tub" : "bottle"}</p>}
             <p className="nn-fda nn-fda--product">{FDA_DISCLAIMER}</p>
           </div>
 
@@ -122,8 +128,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                       </tbody>
                     </table>
                     <p className="nn-small">
-                      <strong>Supplement Facts:</strong> a photo of the printed panel will be added with the final label.
-                      {!verified && " Amounts are published only from the verified label."}
+                      {verified ? "Amounts come from the manufacturer's label." : "Amounts are published only from the verified label."}
                       {manufacturingVerified() && " Made in the USA in a cGMP-certified facility."}
                     </p>
                   </>
@@ -138,7 +143,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               </div>
             </details>
 
-            <details>
+            <details id="safety">
               <summary>Safety & who should not take it</summary>
               <div className="ev-details__body">
                 {bundle ? (

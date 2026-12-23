@@ -24,36 +24,52 @@ export function AddToCartButton({ product, className = "", label = "Add to cart"
   );
 }
 
-/** Product-page form: quantity + add to cart, plus a mobile sticky bar while the button is off-screen. */
-export function AddToCartForm({ product, priceLabel }: { product: Item; priceLabel: string }) {
+type Pack = { qty: number; title: string; note: string; total: number; was?: number };
+
+/**
+ * Product-page form: choose a pack, then add to cart. Prices follow the same
+ * "every 3rd formula free" rule as the cart. A sticky bar covers small screens
+ * whenever the main button is out of view.
+ */
+export function AddToCartForm({ product, packs, preselect = 0, caution }: { product: Item; packs: Pack[]; preselect?: number; caution?: string }) {
   const { add } = useCart();
-  const [qty, setQty] = useState(1);
+  const [picked, setPicked] = useState(preselect);
   const [sticky, setSticky] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!btn.current || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => setSticky(!e.isIntersecting && e.boundingClientRect.top < 0));
+    const io = new IntersectionObserver(([e]) => setSticky(!e.isIntersecting));
     io.observe(btn.current);
     return () => io.disconnect();
   }, []);
 
-  const submit = () => add(toLine(product), qty);
+  const pack = packs[picked];
+  const submit = () => add(toLine(product), pack.qty);
   const sellable = product.sellable !== false;
 
   return (
     <>
       <form className="cart" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div className="quantity">
-          <label className="screen-reader-text" htmlFor="nn-qty">Quantity</label>
-          <input id="nn-qty" type="number" inputMode="numeric" min={1} max={99} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} />
-        </div>
-        <button ref={btn} type="submit" className="single_add_to_cart_button button alt" disabled={!sellable}>{sellable ? <>Add to cart · {priceLabel}</> : COMING_SOON}</button>
+        {sellable && packs.length > 1 && (
+          <fieldset className="ev-packs">
+            <legend className="screen-reader-text">Choose how many bottles</legend>
+            {packs.map((k, i) => (
+              <label className="ev-pack" key={k.qty}>
+                <input type="radio" name="pack" checked={picked === i} onChange={() => setPicked(i)} />
+                <span className="ev-pack__text"><strong>{k.title}</strong> <span>{k.note}</span></span>
+                <span className="ev-pack__price">{k.was && <s><span className="screen-reader-text">Regular price </span>{usd(k.was)}</s>} <strong>{usd(k.total)}</strong></span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <button ref={btn} type="submit" className="single_add_to_cart_button button alt" disabled={!sellable}>{sellable ? <>Add to cart · {usd(pack.total)}</> : COMING_SOON}</button>
+        {caution && sellable && <p className="ev-caution">{caution} <a href="#safety" onClick={() => document.getElementById("safety")?.setAttribute("open", "")}>Full safety info</a></p>}
       </form>
       {sticky && sellable && (
         <div className="nn-sticky-atc">
-          <span className="nn-sticky-atc__name">{product.name}</span>
-          <span className="nn-sticky-atc__price">{priceLabel}</span>
+          <span className="nn-sticky-atc__name">{shortName(product.name)}{pack.qty > 1 && ` × ${pack.qty}`}</span>
+          <span className="nn-sticky-atc__price">{usd(pack.total)}</span>
           <button type="button" className="nn-btn" onClick={submit}>Add to cart</button>
         </div>
       )}
