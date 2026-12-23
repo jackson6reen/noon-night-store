@@ -625,3 +625,4 @@ input:focus { border-color: var(--ev-green); outline: 3px solid rgba(18, 61, 56,
 	.nn-checkout__box { padding: 16px; grid-template-columns: minmax(0, 1fr); }
 	.nn-checkout__box .nn-btn { padding-inline: 10px; font-size: clamp(.9rem, 4.2vw, 1.02rem); }
 }
+@media (max-width: 360px) { .nn-ingredients { font-size: .84rem; } .nn-ingredients th, .nn-ingredients td { padding: 10px 4px; } }
