@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { toItem, track } from "@/lib/analytics";
+import { track } from "@/lib/analytics";
 import type { Card } from "@/lib/site";
 
 type Item = Pick<Card, "slug" | "sku" | "name" | "price" | "accent" | "image" | "isBundle"> & { sellable?: boolean };
@@ -62,16 +62,14 @@ export function AddToCartForm({ product, priceLabel }: { product: Item; priceLab
 }
 
 /** Fires view_item once per product page view. */
-export function TrackViewItem({ product }: { product: { sku: string; name: string; price: number } }) {
-  useEffect(() => {
-    track("view_item", { value: product.price, items: [toItem(product)] });
-  }, [product.sku, product.name, product.price]);
+export function TrackViewItem() {
+  useEffect(() => track("view_item"), []);
   return null;
 }
 
 /**
  * "Build your 3": pick any three single formulas, the lowest-priced is free.
- * Same rule as the cart (lib/cart.tsx) and WordPress (evenly-core/includes/offer.php).
+ * Same rule as the cart (lib/cart.tsx) and the Shopify automatic discount.
  */
 export function BuildYour3({ products: all, label }: { products: Item[]; label: string }) {
   const { add } = useCart();
@@ -92,7 +90,6 @@ export function BuildYour3({ products: all, label }: { products: Item[]; label: 
     if (picked.includes(p.slug)) {
       setPicked(picked.filter((s) => s !== p.slug));
     } else if (picked.length < 3) {
-      track("bundle_select_item", { value: p.price, items: [toItem(p)] });
       setPicked([...picked, p.slug]);
     }
   };
@@ -153,7 +150,6 @@ export function BuildYour3({ products: all, label }: { products: Item[]; label: 
           aria-disabled={!complete}
           onClick={() => {
             if (!complete) return;
-            track("bundle_complete", { value: total, items: chosen.map((p) => toItem(p)) });
             chosen.forEach((p, i) => add(toLine(p), 1, i === chosen.length - 1));
             setPicked([]);
           }}

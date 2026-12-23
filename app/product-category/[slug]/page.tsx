@@ -1,12 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { concernColor, FDA_DISCLAIMER, getConcern, getConcerns, getOffer, getProductsInConcern, img, toCard } from "@/lib/site";
+import { concernColor, FDA_DISCLAIMER, getArticlesFor, getConcern, getConcerns, getOffer, getProductsInConcern, img, toCard } from "@/lib/site";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Faq } from "@/components/Faq";
 import { Icon } from "@/components/Icon";
+import { JsonLd } from "@/components/JsonLd";
+import { PostCard } from "@/components/PostCard";
+import { breadcrumbLd } from "@/lib/seo";
 
-/** Only the slugs from wordpress/setup exist; anything else is a real 404. */
+/** Only slugs from /content exist; anything else is a real 404. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -18,15 +21,17 @@ export async function generateMetadata({ params }: PageProps<"/product-category/
   return c ? { title: { absolute: c.seoTitle }, description: c.description } : {};
 }
 
-/** Concern hub: same layout as the WooCommerce category archive + evenly-core concern fields. */
+/** Concern hub: products, guide, FAQ and related articles. */
 export default async function ConcernPage({ params }: PageProps<"/product-category/[slug]">) {
   const { slug } = await params;
   const c = getConcern(slug);
   if (!c) notFound();
   const products = getProductsInConcern(slug).map(toCard);
+  const articles = getArticlesFor(c).slice(0, 3);
 
   return (
     <main id="main" className="nn-main nn-shop">
+      <JsonLd data={breadcrumbLd([["Home", "/"], [c.name, `/product-category/${c.slug}/`]])} />
       <div className="nn-container">
         <nav className="nn-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true"> / </span>{c.name}</nav>
         <header className="woocommerce-products-header ev-hub-hero">
@@ -49,6 +54,12 @@ export default async function ConcernPage({ params }: PageProps<"/product-catego
           {c.faq.length > 0 && <><h2>Frequently asked questions</h2><Faq items={c.faq} /></>}
           <p className="nn-fda">{FDA_DISCLAIMER}</p>
         </section>
+        {articles.length > 0 && (
+          <section className="nn-section" aria-labelledby="nn-related">
+            <h2 id="nn-related">Read more</h2>
+            <div className="nn-post-grid">{articles.map((d) => <PostCard key={d.slug} doc={d} />)}</div>
+          </section>
+        )}
       </div>
     </main>
   );

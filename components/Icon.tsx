@@ -1,4 +1,4 @@
-/** Same icon set as wordpress/themes/evenly/inc/icons.php */
+/** Line icons, 24×24. */
 const PATHS: Record<string, string> = {
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
   drop: '<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z"/>',

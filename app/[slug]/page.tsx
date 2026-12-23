@@ -3,11 +3,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDoc, getDocs } from "@/lib/site";
 import { Faq } from "@/components/Faq";
-import { PostCard, readingTime } from "@/components/PostCard";
+import { PostCard, postImage, readingTime } from "@/components/PostCard";
+import { JsonLd } from "@/components/JsonLd";
+import { articleLd, breadcrumbLd } from "@/lib/seo";
 
-/** WordPress serves pages and posts at /slug/, so this route handles both (page.php + single.php). */
-/** Only the slugs from wordpress/setup exist; anything else is a real 404. */
+/** Pages and journal articles both live at /slug/. Only slugs from /content exist; anything else is a real 404. */
 export const dynamicParams = false;
+
+const formatDate = (d: string) => new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
 export function generateStaticParams() {
   return getDocs().filter((d) => d.slug !== "home").map((d) => ({ slug: d.slug }));
@@ -16,7 +19,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const d = getDoc((await params).slug);
   if (!d) return {};
-  return { title: d.seoTitle ? { absolute: d.seoTitle } : d.title, description: d.description };
+  return {
+    title: d.seoTitle ? { absolute: d.seoTitle } : d.title,
+    description: d.description,
+    ...(d.type === "post" && { openGraph: { type: "article", publishedTime: d.date, title: d.title, description: d.description, url: "./", siteName: "evenly", images: [postImage(d)] } }),
+  };
 }
 
 export default async function DocPage({ params }: PageProps<"/[slug]">) {
@@ -38,15 +45,17 @@ export default async function DocPage({ params }: PageProps<"/[slug]">) {
     );
   }
 
-  const related = getDocs("post").filter((p) => p.slug !== d.slug && p.category === d.category).slice(0, 3);
+  const related = getDocs("post").filter((p) => p.slug !== d.slug).sort((a, b) => Number(b.category === d.category) - Number(a.category === d.category)).slice(0, 3);
   return (
     <main id="main" className="nn-main">
+      <JsonLd data={articleLd(d, postImage(d))} />
+      <JsonLd data={breadcrumbLd([["Home", "/"], ["The Journal", "/journal/"], [d.title, `/${d.slug}/`]])} />
       <article className="nn-article">
         <header className="nn-article__head nn-container nn-container--narrow">
-          {d.category && <Link className="nn-eyebrow" href="/journal">{d.category}</Link>}
+          {d.category && <Link className="nn-eyebrow" href="/journal/">{d.category}</Link>}
           <h1>{d.title}</h1>
           {d.excerpt && <p className="nn-lead">{d.excerpt}</p>}
-          <p className="nn-article__meta">By the Evenly team · {readingTime(d.body)} min read</p>
+          <p className="nn-article__meta">By the Evenly team{d.date && <> · <time dateTime={d.date}>{formatDate(d.date)}</time></>} · {readingTime(d.body)} min read</p>
         </header>
         <div className="nn-prose nn-container nn-container--narrow">
           <div dangerouslySetInnerHTML={{ __html: d.body }} />

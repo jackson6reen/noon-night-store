@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getBusiness } from "@/lib/site";
 import { CheckoutPanel } from "@/components/Cart";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
 /** Payments: Shopify hosted checkout (Shopify Payments → Supliful fulfillment). See lib/shopify.ts. */
 

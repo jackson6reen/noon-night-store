@@ -2,26 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { hasGpc, readConsent, writeConsent, type Consent } from "@/lib/consent";
 
-/**
- * Same behaviour as the WordPress plugin's consent.js:
- * analytics/marketing only after consent, Global Privacy Control honoured,
- * choice stored in the "nn_consent" cookie for 180 days.
- * The preview has no tracking IDs, so nothing is ever loaded here.
- */
-type State = { analytics: boolean; marketing: boolean };
-const COOKIE = "nn_consent";
-const EVENT = "nn:open-consent";
-
-function read(): State | null {
-  const m = document.cookie.match(new RegExp(`(?:^|; )${COOKIE}=([^;]*)`));
-  if (!m) return null;
-  try { return JSON.parse(decodeURIComponent(m[1])); } catch { return null; }
-}
-function write(s: State) {
-  const secure = location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${COOKIE}=${encodeURIComponent(JSON.stringify({ ...s, ts: Date.now() }))}; Max-Age=${180 * 86400}; Path=/; SameSite=Lax${secure}`;
-}
+/** Any link to #privacy-choices (footer, privacy policy) reopens the banner. */
+const OPEN_LINK = 'a[href="#privacy-choices"]';
 
 export function ConsentBanner() {
   const [visible, setVisible] = useState(false);
@@ -31,23 +15,24 @@ export function ConsentBanner() {
   const [gpc, setGpc] = useState(false);
 
   useEffect(() => {
-    const hasGpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
     // Browser-only state (cookie, GPC) can only be read after mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setGpc(hasGpc);
-    if (!read()) setVisible(true);
-    const open = () => {
-      const s = read();
-      setAnalytics(!!s?.analytics);
-      setMarketing(!!s?.marketing && !hasGpc);
+    setGpc(hasGpc());
+    if (!readConsent()) setVisible(true);
+    const open = (e: MouseEvent) => {
+      if (!(e.target as Element).closest?.(OPEN_LINK)) return;
+      e.preventDefault();
+      const c = readConsent();
+      setAnalytics(c?.analytics ?? false);
+      setMarketing(c?.marketing ?? false);
       setCustom(true);
       setVisible(true);
     };
-    window.addEventListener(EVENT, open);
-    return () => window.removeEventListener(EVENT, open);
+    document.addEventListener("click", open);
+    return () => document.removeEventListener("click", open);
   }, []);
 
-  const close = (s: State) => { write(s); setVisible(false); setCustom(false); };
+  const close = (c: Consent) => { writeConsent(c); setVisible(false); setCustom(false); };
   if (!visible) return null;
 
   return (
@@ -76,13 +61,5 @@ export function ConsentBanner() {
         </div>
       </div>
     </div>
-  );
-}
-
-export function PrivacyChoicesLink() {
-  return (
-    <a href="#privacy-choices" className="nn-privacy-choices" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event(EVENT)); }}>
-      Your Privacy Choices
-    </a>
   );
 }

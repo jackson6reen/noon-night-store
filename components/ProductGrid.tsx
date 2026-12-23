@@ -4,12 +4,12 @@ import { AddToCartButton } from "./AddToCart";
 
 export const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
 
-/** Same structure/classes as WooCommerce's product loop, so the shared CSS applies on both sites. */
+/** Product cards. Items that can be bought now come first. */
 export function ProductGrid({ products, columns = 3, offerLabel, eager = false }: { products: Card[]; columns?: number; offerLabel?: string; eager?: boolean }) {
   return (
     <div className="woocommerce">
       <ul className={`products columns-${columns}`}>
-        {products.map((p) => (
+        {products.toSorted((a, b) => Number(b.sellable) - Number(a.sellable)).map((p) => (
           <li className="product" key={p.slug}>
             {p.isBundle ? (
               <span className="nn-badge nn-badge--ink ev-card-badge">Kit · {p.includesCount} formulas</span>

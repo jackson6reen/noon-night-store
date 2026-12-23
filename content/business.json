@@ -1,0 +1,18 @@
+{
+  "_readme": "Business details used across the site. clarity_id: Microsoft Clarity project ID (heatmaps); empty = off.",
+  "business_name": "evenly",
+  "legal_entity": "Future&Co.",
+  "address": "37 Cherry Hills Rd, Concord, ON L4K 1M2, Canada",
+  "support_email": "support@evenlylife.com",
+  "phone": "",
+  "state_of_law": "Ontario, Canada",
+  "free_ship_min": 50,
+  "flat_shipping": 5.95,
+  "guarantee_days": 30,
+  "announcement": "Buy 2, get 1 free on every formula · Free US shipping over $50",
+  "policy_updated": "2026-12-23",
+  "offer_enabled": true,
+  "offer_label": "Buy 2, get 1 free",
+  "manufacturing_claim_verified": false,
+  "clarity_id": ""
+}

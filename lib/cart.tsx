@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { toItem, track } from "./analytics";
+import { track } from "./analytics";
 
 export type CartLine = {
   slug: string;
@@ -37,8 +37,7 @@ const Ctx = createContext<CartCtx | null>(null);
 const KEY = "evenly-cart-v1";
 
 /**
- * Same rule as the WordPress plugin (evenly-core/includes/offer.php):
- * for every 3 single formulas in the cart, the cheapest one is free.
+ * For every 3 single formulas in the cart, the cheapest one is free.
  */
 export function offerDiscount(lines: Pick<CartLine, "price" | "qty" | "isBundle">[]) {
   const units = lines.filter((l) => !l.isBundle).flatMap((l) => Array(l.qty).fill(l.price) as number[]).sort((a, b) => a - b);
@@ -70,7 +69,7 @@ export function CartProvider({ children, offer = true }: { children: React.React
   }, [lines, ready]);
 
   const add = useCallback((item: Omit<CartLine, "qty">, qty = 1, openDrawer = true) => {
-    track("add_to_cart", { value: item.price * qty, items: [toItem(item, qty)] });
+    track("add_to_cart");
     setLines((prev) => {
       const hit = prev.find((l) => l.slug === item.slug);
       if (hit) return prev.map((l) => (l.slug === item.slug ? { ...l, ...item, qty: l.qty + qty } : l));
@@ -102,10 +101,4 @@ export function useCart() {
   const c = useContext(Ctx);
   if (!c) throw new Error("useCart must be used inside CartProvider");
   return c;
-}
-
-/** WooCommerce hand-off URL, handled by the evenly-core plugin (includes/offer.php). */
-export function wooCheckoutUrl(base: string, lines: CartLine[]) {
-  const items = lines.map((l) => `${encodeURIComponent(l.sku)}:${l.qty}`).join(",");
-  return `${base}/?nn_cart=${items}`;
 }

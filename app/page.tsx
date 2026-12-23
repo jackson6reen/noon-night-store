@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Icon } from "@/components/Icon";
 import { Slices } from "@/components/Slices";
@@ -14,7 +14,6 @@ export function generateMetadata(): Metadata {
   return { title: { absolute: home?.seoTitle ?? "evenly" }, description: home?.description };
 }
 
-/** Mirrors front-page.php: one block per template-parts/home/*.php section. */
 export default function Home() {
   const b = getBusiness();
   const offer = getOffer();
@@ -60,7 +59,7 @@ export default function Home() {
               <source media="(max-width: 900px)" srcSet={img("hero-960.webp")} />
               <img className="ev-hero__photo" src={img("hero.webp")} alt="Woman waking up rested in bed with a cup of tea" fetchPriority="high" width={1920} height={1088} />
             </picture>
-            <img className="ev-hero__product" src={img("p-sleep.webp")} alt="evenly Sleep bottle (packaging render)" width={1000} height={1000} />
+            <img className="ev-hero__product" src={img("p-cycle.webp")} alt="evenly Cycle bottle (packaging render)" width={1000} height={1000} />
           </div>
         </div>
       </section>
@@ -146,7 +145,7 @@ export default function Home() {
           <li style={{ ["--dot" as string]: "#FF735E" }}>
             <h3>Ingredients you can see</h3>
             <p>&quot;Proprietary blends&quot; can hide how much of each ingredient you&apos;re getting.</p>
-            <p><strong>evenly:</strong> every product page lists the ingredients, and amounts from each verified label.</p>
+            <p><strong>evenly:</strong> product pages list the ingredients and the amounts from each verified label, and say when something is a blend.</p>
           </li>
           <li style={{ ["--dot" as string]: "#FFC857" }}>
             <h3>Who shouldn&apos;t take it</h3>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-/** Same questions and scoring as template-parts/home/quiz.php + main.js. Nothing is stored or sent. */
+/** Runs entirely in the browser: answers are never stored, sent or recorded (data-clarity-mask). */
 const QUESTIONS: { q: string; a: [string, string][] }[] = [
   { q: "What bothers you most right now?", a: [
     ["I can't fall asleep, or I wake up at 3 a.m.", "sleep"],
@@ -40,7 +40,7 @@ export function Quiz({ links }: { links: Record<string, { url: string; name: str
 
   return (
     <section className="nn-section nn-container" id="nn-quiz" aria-labelledby="nn-quiz-title">
-      <div className="nn-quiz">
+      <div className="nn-quiz" data-clarity-mask="true">
         <div className="nn-quiz__intro">
           <p className="nn-eyebrow">30-second match</p>
           <h2 id="nn-quiz-title">Not sure where to start?</h2>

@@ -6,7 +6,7 @@ import fs from "node:fs";
 import sharp from "sharp";
 
 const SRC = "brand/reference/evenly_logo_concepts.webp";
-const OUT = "wordpress/themes/evenly/assets/img";
+const OUT = "public/img";
 fs.mkdirSync(OUT, { recursive: true });
 
 const BG = 244; // luminance of the cream background in the reference
