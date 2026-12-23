@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getBusiness } from "@/lib/site";
 import { CartPageView } from "@/components/CartPageView";
 
-export const metadata: Metadata = { title: "Cart" };
+export const metadata: Metadata = { title: "Cart", robots: { index: false } };
 
 export default function CartPage() {
   return (

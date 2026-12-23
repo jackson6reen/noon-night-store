@@ -1,103 +1,46 @@
 /**
- * Shopify headless checkout (server only).
- *
- * The Vercel site stays the storefront. Shopify runs payment (Shopify Payments),
- * orders, and the Supliful connection. Products are matched by SKU, so the SKUs
- * in Shopify must match the ones in wordpress/setup/data/products.json (EV-CYCLE, EV-KIT-GUT, ...).
- *
- * Works with no env vars: products and carts are readable through Shopify's tokenless
- * Storefront API. Optional overrides (Vercel → Settings → Environment Variables):
- *   SHOPIFY_STORE_DOMAIN       another store, e.g. evenly-xxxx.myshopify.com
- *   SHOPIFY_STOREFRONT_TOKEN   Storefront API public access token (Headless channel)
+ * Checkout hand-off. The shopper's browser talks straight to Shopify's public Storefront API,
+ * so this site has no server code, no secret keys, and never sees or stores customer details.
+ * Products are matched by SKU: SKUs in Shopify must match content/products.json.
  */
-
-const API_VERSION = "2025-10";
-
-const DEFAULT_DOMAIN = "bhhnjh-ua.myshopify.com";
-const storeDomain = () => (process.env.SHOPIFY_STORE_DOMAIN || DEFAULT_DOMAIN).replace(/^https?:\/\//, "").replace(/\/$/, "");
-
-type GqlError = { message: string };
+const ENDPOINT = "https://bhhnjh-ua.myshopify.com/api/2026-10/graphql.json";
+const CHECKOUT_HOST = "bhhnjh-ua.myshopify.com";
 
 async function storefront<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
-  const token = process.env.SHOPIFY_STOREFRONT_TOKEN;
-  const res = await fetch(`https://${storeDomain()}/api/${API_VERSION}/graphql.json`, {
+  const res = await fetch(ENDPOINT, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { "X-Shopify-Storefront-Access-Token": token } : {}),
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
-    cache: "no-store",
   });
   if (!res.ok) throw new Error(`Shopify responded ${res.status}`);
-  const json = (await res.json()) as { data?: T; errors?: GqlError[] };
-  if (json.errors?.length) throw new Error(json.errors.map((e) => e.message).join("; "));
-  return json.data as T;
+  const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
+  if (!json.data || json.errors?.length) throw new Error(json.errors?.[0]?.message ?? "Empty response");
+  return json.data;
 }
 
-type VariantNode = { id: string; sku: string | null; availableForSale: boolean };
-type ProductsPage = {
-  products: {
-    pageInfo: { hasNextPage: boolean; endCursor: string | null };
-    nodes: { variants: { nodes: VariantNode[] } }[];
-  };
-};
-
-/** SKU → variant, for every product published to the Headless channel. Cached for 60 s. */
-let cache: { at: number; map: Map<string, VariantNode> } | null = null;
-
-export async function variantsBySku(): Promise<Map<string, VariantNode>> {
-  if (cache && Date.now() - cache.at < 60_000) return cache.map;
-  const map = new Map<string, VariantNode>();
-  let after: string | null = null;
-  for (let page = 0; page < 10; page++) {
-    const data: ProductsPage = await storefront<ProductsPage>(
-      `query ($after: String) {
-        products(first: 100, after: $after) {
-          pageInfo { hasNextPage endCursor }
-          nodes { variants(first: 20) { nodes { id sku availableForSale } } }
-        }
-      }`,
-      { after },
-    );
-    for (const p of data.products.nodes) for (const v of p.variants.nodes) if (v.sku) map.set(v.sku.trim().toUpperCase(), v);
-    if (!data.products.pageInfo.hasNextPage) break;
-    after = data.products.pageInfo.endCursor;
-  }
-  cache = { at: Date.now(), map };
-  return map;
-}
-
-export class CheckoutError extends Error {
-  constructor(message: string, public missing: string[] = []) {
-    super(message);
+/** SKUs that Shopify can't sell right now. */
+export class UnavailableError extends Error {
+  constructor(public skus: string[]) {
+    super("Some items are not available right now.");
   }
 }
 
-/** Creates a Shopify cart for the given SKUs and returns its hosted checkout URL. */
+type Variant = { id: string; sku: string | null; availableForSale: boolean };
+
+/** Creates a Shopify cart and returns its hosted checkout URL. */
 export async function createCheckout(items: { sku: string; qty: number }[]): Promise<string> {
-  const variants = await variantsBySku();
-  const missing: string[] = [];
-  const lines = items.map(({ sku, qty }) => {
-    const v = variants.get(sku.trim().toUpperCase());
-    if (!v || !v.availableForSale) missing.push(sku);
-    return { merchandiseId: v?.id ?? "", quantity: qty };
-  });
-  if (missing.length) throw new CheckoutError("Some items are not available right now.", missing);
-
-  type CartCreate = {
-    cartCreate: { cart: { checkoutUrl: string } | null; userErrors: { field: string[] | null; message: string }[] };
-  };
-  const data = await storefront<CartCreate>(
-    `mutation ($input: CartInput!) {
-      cartCreate(input: $input) {
-        cart { checkoutUrl }
-        userErrors { field message }
-      }
-    }`,
-    { input: { lines, buyerIdentity: { countryCode: "US" } } },
+  const { products } = await storefront<{ products: { nodes: { variants: { nodes: Variant[] } }[] } }>(
+    `{ products(first: 100) { nodes { variants(first: 10) { nodes { id sku availableForSale } } } } }`,
   );
-  const err = data.cartCreate.userErrors;
-  if (err.length || !data.cartCreate.cart) throw new CheckoutError(err.map((e) => e.message).join("; ") || "Could not create the cart.");
-  return data.cartCreate.cart.checkoutUrl;
+  const bySku = new Map(products.nodes.flatMap((p) => p.variants.nodes).map((v) => [v.sku, v]));
+  const missing = items.filter((i) => !bySku.get(i.sku)?.availableForSale).map((i) => i.sku);
+  if (missing.length) throw new UnavailableError(missing);
+
+  const { cartCreate } = await storefront<{ cartCreate: { cart: { checkoutUrl: string } | null; userErrors: { message: string }[] } }>(
+    `mutation ($input: CartInput!) { cartCreate(input: $input) { cart { checkoutUrl } userErrors { message } } }`,
+    { input: { lines: items.map((i) => ({ merchandiseId: bySku.get(i.sku)!.id, quantity: i.qty })), buyerIdentity: { countryCode: "US" } } },
+  );
+  const url = cartCreate.cart?.checkoutUrl;
+  if (!url || new URL(url).hostname !== CHECKOUT_HOST) throw new Error(cartCreate.userErrors[0]?.message ?? "Could not create the cart.");
+  return url;
 }

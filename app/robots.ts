@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
+import { abs, INDEXABLE } from "@/lib/seo";
 
-/** Preview site: blocked from search engines unless SITE_INDEXABLE=1 (see layout.tsx). */
+/** Search engines and AI assistants are both welcome on the live site. */
 export default function robots(): MetadataRoute.Robots {
-  return process.env.SITE_INDEXABLE === "1"
-    ? { rules: { userAgent: "*", allow: "/" } }
-    : { rules: { userAgent: "*", disallow: "/" } };
+  if (!INDEXABLE) return { rules: { userAgent: "*", disallow: "/" } };
+  return { rules: { userAgent: "*", allow: "/" }, sitemap: abs("/sitemap.xml") };
 }

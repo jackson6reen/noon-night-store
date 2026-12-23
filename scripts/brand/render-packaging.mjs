@@ -9,8 +9,8 @@ import sharp from "sharp";
 
 const FONT = process.argv[2];
 if (!FONT || !fs.existsSync(FONT)) throw new Error("Pass the Plus Jakarta Sans .ttf path");
-const IMG = "wordpress/themes/evenly/assets/img";
-const data = JSON.parse(fs.readFileSync("wordpress/setup/data/products.json", "utf8"));
+const IMG = "public/img";
+const data = JSON.parse(fs.readFileSync("content/products.json", "utf8"));
 
 const C = { cream: "#FFF8EC", label: "#FFF4E2", green: "#123D38", coral: "#FF735E", mango: "#FFC857", guava: "#EE91AC" };
 const tint = (hex, amt = 0.45) => {

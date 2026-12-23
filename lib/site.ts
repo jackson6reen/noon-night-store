@@ -2,12 +2,8 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 
-/**
- * Reads the SAME catalog and content files the WordPress seeder imports
- * (wordpress/setup). Edit content there once; WordPress and this Vercel
- * preview both pick it up.
- */
-const ROOT = path.join(process.cwd(), "wordpress", "setup");
+/** All copy and catalog data live in /content. Pages are built from it at deploy time. */
+const ROOT = path.join(process.cwd(), "content");
 
 export type Faq = [string, string][];
 
@@ -82,6 +78,7 @@ export type ContentDoc = {
   seoTitle?: string;
   excerpt?: string;
   category?: string;
+  date?: string;
   faq: Faq;
   body: string;
 };
@@ -108,11 +105,11 @@ let cache: {
 function load() {
   if (cache) return cache;
 
-  const business = JSON.parse(read("data/business.json")) as Business;
-  const data = JSON.parse(read("data/products.json"));
+  const business = JSON.parse(read("business.json")) as Business;
+  const data = JSON.parse(read("products.json"));
 
   const concerns: ConcernPage[] = (data.concerns as Concern[]).map((c) => {
-    const { meta, body } = parseDoc(read(`content/${c.content_file}`));
+    const { meta, body } = parseDoc(read(c.content_file));
     return {
       ...c,
       intro: String(meta.intro ?? ""),
@@ -130,9 +127,9 @@ function load() {
 
   const docs: ContentDoc[] = [];
   for (const type of ["pages", "posts"] as const) {
-    for (const file of fs.readdirSync(path.join(ROOT, "content", type))) {
+    for (const file of fs.readdirSync(path.join(ROOT, type))) {
       if (!file.endsWith(".html")) continue;
-      const { meta, body } = parseDoc(read(`content/${type}/${file}`));
+      const { meta, body } = parseDoc(read(`${type}/${file}`));
       docs.push({
         type: type === "pages" ? "page" : "post",
         slug: String(meta.slug ?? file.replace(/\.html$/, "")),
@@ -141,17 +138,19 @@ function load() {
         seoTitle: meta.seo_title ? String(meta.seo_title) : undefined,
         excerpt: meta.excerpt ? String(meta.excerpt) : undefined,
         category: meta.category ? String(meta.category) : undefined,
+        date: meta.date ? String(meta.date) : undefined,
         faq: (meta.faq as Faq) ?? [],
         body: fillShortcodes(body.replace(/<!--[\s\S]*?-->/g, ""), business),
       });
     }
   }
 
+  docs.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   cache = { business, concerns, products, docs };
   return cache;
 }
 
-/** Same output as the WordPress [nn_business field="..."] shortcode. */
+/** Fills [nn_business field="..."] placeholders with values from business.json. */
 function fillShortcodes(html: string, business: Business) {
   return html.replace(/\[nn_business field="([a-z_]+)"\]/g, (_, key: string) => {
     const value = String(business[key] ?? "");
@@ -172,6 +171,8 @@ export const getProduct = (slug: string) => load().products.find((p) => p.slug =
 export const getProductBySku = (sku: string) => load().products.find((p) => p.sku === sku);
 export const getProductsInConcern = (slug: string) => load().products.filter((p) => p.concerns.includes(slug));
 export const getDocs = (type?: ContentDoc["type"]) => load().docs.filter((d) => !type || d.type === type);
+/** Journal articles that belong to a concern ("Sleep" matches "Sleep & Calm"). */
+export const getArticlesFor = (c: Concern) => getDocs("post").filter((d) => d.category && c.name.startsWith(d.category));
 export const getDoc = (slug: string) => load().docs.find((d) => d.slug === slug);
 
 /** Bundle contents and how much the bundle saves vs. buying separately. */
@@ -181,7 +182,7 @@ export function bundleInfo(p: Product) {
   return { items, value, saving: Math.max(0, value - p.price) };
 }
 
-/** Public URL of a theme image (synced to /public/img by scripts/sync-assets.mjs). */
+/** Public URL of an image in /public/img. */
 export const img = (file: string) => `/img/${file}`;
 
 /** Light-weight card data for client components. */

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { FDA_DISCLAIMER, getBusiness, getConcerns } from "@/lib/site";
 import { Icon, Logo } from "./Icon";
-import { PrivacyChoicesLink } from "./ConsentBanner";
 
 type L = { label: string; href: string };
 
@@ -52,7 +51,7 @@ export function Footer() {
           <p className="nn-fda nn-footer__fda">{FDA_DISCLAIMER}</p>
           <div className="nn-footer__bottom">
             <p>© 2026 {String(b.legal_entity)}. All rights reserved.</p>
-            <p><PrivacyChoicesLink /></p>
+            <p><a href="#privacy-choices" className="nn-privacy-choices">Your Privacy Choices</a></p>
           </div>
         </div>
       </footer>

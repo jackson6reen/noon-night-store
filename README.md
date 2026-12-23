@@ -1,67 +1,34 @@
-# evenly: supplement store
+# evenly
 
-**evenly** (always lowercase): supplements for US women covering sleep, period comfort, bloating and stress.
+Online store for [evenlylife.com](https://www.evenlylife.com): supplements for women in the US.
 
-**Brand: Sunlit Balance** (source files in `brand/reference/`)
-- **Colors:** cream `#FFF8EC` and deep green `#123D38` for most of the screen. Coral `#FF735E`, mango `#FFC857` and guava `#EE91AC` are for accents, products and graphics only.
-- **Type:** Plus Jakarta Sans.
-- **Graphics:** overlapping quarter/half circles ("fruit slices").
-- **Logo:** the approved wordmark, extracted from the logo sheet by `scripts/brand/extract-logo.mjs`. No vector file has been supplied yet; see [docs/LAUNCH-BLOCKERS.md](docs/LAUNCH-BLOCKERS.md).
-- **Product images:** renders of the label system from real product data (`scripts/brand/render-packaging.mjs`, captioned "Packaging render") until printed packaging exists.
-- **Design tokens:** the top of `wordpress/themes/evenly/assets/css/main.css`.
-
-Code note: PHP functions and CSS classes keep the `nn_` / `nn-` prefix from the original project name. New brand-specific pieces use `ev-`.
-
-This repo has **one set of content and design, and two front ends**:
-
-| | What | Where |
-|---|---|---|
-| **WordPress + WooCommerce** | The real store: payments (Stripe), orders, supplier, SEO | [`wordpress/`](wordpress/README.md) |
-| **Vercel preview** | The same design and content as a fast static site, for reviewing changes | Next.js app in this folder, auto-deployed from `main` |
-
-Launch steps: [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md) · Security: [`docs/WORDPRESS-SECURITY.md`](docs/WORDPRESS-SECURITY.md)
+Static Next.js site on Vercel → Shopify hosted checkout → Supliful fulfillment.
+There is no server code and no secret key in this repo. The shopper's browser creates the cart directly with Shopify.
 
 ## How to make a change
 
-| Change | Edit this | Shows up in |
-|---|---|---|
-| Product name, price, copy, ingredients, warnings, FAQ | `wordpress/setup/data/products.json` | Vercel on push · WordPress after re-running the seeder (or edit in wp-admin) |
-| Concern hub article + FAQ | `wordpress/setup/content/concerns/*.html` | both |
-| Journal article | `wordpress/setup/content/posts/*.html` (add a file = new article) | both |
-| Legal / support pages | `wordpress/setup/content/pages/*.html` | both |
-| Business details (entity, email, shipping threshold) | `wordpress/setup/data/business.json` (Vercel) and Settings → Evenly (WordPress) | each |
-| Colors, fonts, spacing, layout | `wordpress/themes/evenly/assets/css/main.css` | both |
-| Homepage sections | `wordpress/themes/evenly/template-parts/home/*.php` **and** `app/page.tsx` | each (keep in sync) |
+| Change | Edit |
+|---|---|
+| Product name, price, copy, ingredients, warnings | `content/products.json` (SKU and price must match Shopify) |
+| New journal article | add a file to `content/posts/` (copy an existing one, set `date`) |
+| Concern guides, legal and help pages | `content/concerns/`, `content/pages/` |
+| Business details, shipping threshold, Clarity ID | `content/business.json` |
+| Colors, fonts, spacing | `app/styles.css` |
 
-Push to `main` and Vercel redeploys in about a minute. Push to any other branch and Vercel creates a private preview URL first.
+Push to `main` and the live site updates in about a minute. Any other branch gets a private preview URL.
 
-## The Vercel preview
-- Next.js 16, fully static (every page is prerendered from `wordpress/setup` at build time).
-- Same URLs as WordPress: `/product/<slug>/`, `/product-category/<slug>/`, `/<page-or-post>/`.
-- **Hidden from Google** (`noindex` + `robots.txt`), so it never competes with the real site's rankings. Set `SITE_INDEXABLE=1` in Vercel only if this ever becomes the live store.
-- Checkout: `/checkout` sends the cart to Shopify hosted checkout (`lib/shopify.ts`). Orders are fulfilled by Supliful. Kits show "Coming soon" until they exist in Shopify.
-- **Buy 2, get 1 free** runs in both front ends with the same rule: every 3rd single formula is free (the cheapest), and bundles are excluded. On WordPress it's a server-side cart fee (`evenly-core/includes/offer.php`); turn it on or off and rename it in Settings → Evenly.
+## Built from content automatically
+`/sitemap.xml`, `/robots.txt`, `/llms.txt` (summary for AI assistants), structured data and canonical URLs. Previews are never indexed.
 
-## Images
-All product and lifestyle photos live in `wordpress/themes/evenly/assets/img/` as optimized WebP. The Vercel build copies them to `public/img/`, and the WordPress seeder imports them into the Media Library.
-To add or replace photos: put the PNG/JPG files in a folder and run `npm run images -- <folder>`. Keep the file names in `products.json` in sync.
+## Rules
+- A product is "Coming soon" until `supplier.label_verified` is `true`. Kits stay "Coming soon" until they exist in Shopify (`isSellable` in `lib/site.ts`).
+- Security headers and the list of allowed outside hosts are in `next.config.ts`. A new third-party script won't load until it's added there.
+- Heatmaps load only after the shopper accepts analytics cookies (`components/Tracking.tsx`).
 
+## Develop
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev
 ```
 
-| Path | What |
-|---|---|
-| `lib/site.ts` | Reads the catalog and content from `wordpress/setup` |
-| `app/` | Routes mirroring the WordPress templates |
-| `components/` | Header, footer, product grid/tabs, cart drawer, quiz, consent banner |
-| `app/preview.css` | The few styles WooCommerce provides on the WordPress side |
-| `docs/BRAND-BLUEPRINT.md` | Avatar, hooks, offer, compliance rules |
-
-## Environment variables (Vercel)
-| Name | Effect |
-|---|---|
-| `SHOPIFY_STORE_DOMAIN` | Optional. Overrides the default store in `lib/shopify.ts`. Products are matched by SKU |
-| `SHOPIFY_STOREFRONT_TOKEN` | Optional. Storefront API public token (checkout works without it) |
-| `SITE_INDEXABLE` | `1` = allow search engines (leave unset for a preview) |
+Brand source files: `brand/`. Label and packaging render tools: `scripts/brand/`.

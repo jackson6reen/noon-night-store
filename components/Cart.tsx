@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { toItem, track } from "@/lib/analytics";
+import { createCheckout, UnavailableError } from "@/lib/shopify";
+import { track } from "@/lib/analytics";
 import { Bottle, Icon } from "./Icon";
 
 const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
@@ -176,20 +177,17 @@ export function CheckoutPanel({ freeShipMin, flat, guaranteeDays, supportEmail }
     setBusy(true);
     setPayError(null);
     try {
-      const res = await fetch("/api/checkout/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: lines.map((l) => ({ sku: l.sku, qty: l.qty })) }),
-      });
-      const data = (await res.json()) as { url?: string; error?: string; missing?: string[] };
-      if (res.ok && data.url) {
-        window.location.href = data.url;
-        return;
+      const url = await createCheckout(lines.map((l) => ({ sku: l.sku, qty: l.qty })));
+      track("go_to_payment");
+      window.location.href = url;
+      return;
+    } catch (e) {
+      if (e instanceof UnavailableError) {
+        const names = e.skus.map((sku) => lines.find((l) => l.sku === sku)?.name ?? sku);
+        setPayError(`${e.message} Please remove: ${names.join(", ")}.`);
+      } else {
+        setPayError("Checkout is temporarily unavailable. Please try again.");
       }
-      const names = (data.missing ?? []).map((sku) => lines.find((l) => l.sku === sku)?.name ?? sku);
-      setPayError(names.length ? `${data.error} Please remove: ${names.join(", ")}.` : data.error ?? "Checkout is temporarily unavailable.");
-    } catch {
-      setPayError("Checkout is temporarily unavailable. Please try again.");
     }
     setBusy(false);
   }
@@ -205,8 +203,8 @@ export function CheckoutPanel({ freeShipMin, flat, guaranteeDays, supportEmail }
   useEffect(() => {
     if (!ready || !lines.length || tracked.current) return;
     tracked.current = true;
-    track("begin_checkout", { value: total, items: lines.map((l) => toItem(l, l.qty)) });
-  }, [ready, lines, total]);
+    track("begin_checkout");
+  }, [ready, lines]);
 
   if (!ready) return null;
   if (!lines.length) return <div className="nn-drawer__empty"><p>Your cart is empty.</p><Link href="/shop/" className="nn-btn">Shop all formulas</Link></div>;

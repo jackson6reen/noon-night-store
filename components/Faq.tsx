@@ -1,4 +1,6 @@
-/** Accessible <details> FAQ + FAQPage JSON-LD (same markup as nn_render_faq). */
+import { JsonLd } from "./JsonLd";
+
+/** Accessible <details> FAQ + FAQPage structured data. */
 export function Faq({ items, schema = true }: { items: [string, string][]; schema?: boolean }) {
   if (!items?.length) return null;
   const ld = {
@@ -16,9 +18,7 @@ export function Faq({ items, schema = true }: { items: [string, string][]; schem
           </details>
         ))}
       </div>
-      {schema && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-      )}
+      {schema && <JsonLd data={ld} />}
     </>
   );
 }

@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { bundleInfo, FDA_DISCLAIMER, getBusiness, getConcern, getOffer, getProduct, getProducts, img, labelVerified, manufacturingVerified, toCard, verifiedFormat } from "@/lib/site";
 import { AddToCartForm, TrackViewItem } from "@/components/AddToCart";
 import { ProductGrid, usd } from "@/components/ProductGrid";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbLd, productLd } from "@/lib/seo";
 import { Faq } from "@/components/Faq";
 
-/** Only the slugs from wordpress/setup exist; anything else is a real 404. */
+/** Only slugs from /content exist; anything else is a real 404. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -45,20 +47,11 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
     .slice(0, 3)
     .map(toCard);
 
-  const productLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: p.name,
-    sku: p.sku,
-    image: img(p.image),
-    description: p.short.replace(/\*/g, ""),
-    brand: { "@type": "Brand", name: "evenly" },
-    offers: { "@type": "Offer", price: p.price.toFixed(2), priceCurrency: "USD", availability: card.sellable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
-  };
-
   return (
     <main id="main" className="nn-main nn-shop woocommerce single-product">
-      <TrackViewItem product={{ sku: p.sku, name: p.name, price: p.price }} />
+      <TrackViewItem />
+      <JsonLd data={productLd(p, card.sellable)} />
+      <JsonLd data={breadcrumbLd([["Home", "/"], ...(primary ? [[primary.name, `/product-category/${primary.slug}/`] as [string, string]] : []), [p.name, `/product/${p.slug}/`]])} />
       <div className="nn-container">
         <nav className="nn-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link><span aria-hidden="true"> / </span>
@@ -182,7 +175,6 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       {p.faq?.length ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }).replace(/</g, "\\u003c") }} />
       ) : null}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd).replace(/</g, "\\u003c") }} />
     </main>
   );
 }

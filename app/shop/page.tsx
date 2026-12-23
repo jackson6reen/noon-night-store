@@ -5,7 +5,10 @@ import { getConcerns, getProducts, toCard } from "@/lib/site";
 import { ProductGrid } from "@/components/ProductGrid";
 import { ShopSearch } from "@/components/ShopSearch";
 
-export const metadata: Metadata = { title: "Shop" };
+export const metadata: Metadata = {
+  title: "Shop Supplements for Women",
+  description: "Shop evenly formulas for period comfort, bloating, gut health, sleep and stress. Buy 2, get 1 free. Free US shipping over $50.",
+};
 
 export default function ShopPage() {
   const cards = getProducts().map(toCard);
