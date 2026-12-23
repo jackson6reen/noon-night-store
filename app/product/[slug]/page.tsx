@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
     image: img(p.image),
     description: p.short.replace(/\*/g, ""),
     brand: { "@type": "Brand", name: "evenly" },
-    offers: { "@type": "Offer", price: p.price.toFixed(2), priceCurrency: "USD", availability: "https://schema.org/InStock" },
+    offers: { "@type": "Offer", price: p.price.toFixed(2), priceCurrency: "USD", availability: card.sellable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
   };
 
   return (
@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               {bundle?.items.slice(0, 2).map((i) => <img key={i.sku} src={img(i.image)} alt={`${i.name} (packaging render)`} width={500} height={500} loading="lazy" decoding="async" />)}
               {!bundle && primary && <img src={img(primary.image)} alt="" width={500} height={500} loading="lazy" decoding="async" />}
               {!bundle && <img src={img("lineup-960.webp")} alt="The evenly range (packaging render)" width={500} height={500} loading="lazy" decoding="async" />}
-              <p className="ev-render-note">Bottle images are packaging renders. The final printed label is still in approval.</p>
+              <p className="ev-render-note">Bottle images are packaging renders. The printed label may look slightly different.</p>
             </div>
           </div>
 

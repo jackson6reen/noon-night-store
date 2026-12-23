@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useCart, wooCheckoutUrl } from "@/lib/cart";
+import { useCart } from "@/lib/cart";
 import { toItem, track } from "@/lib/analytics";
 import { Bottle, Icon } from "./Icon";
 
@@ -161,7 +161,10 @@ export function CartSummary({ freeShipMin }: { freeShipMin: number }) {
   );
 }
 
-export function CheckoutPanel({ shopify = false, wooBase, freeShipMin, flat }: { shopify?: boolean; wooBase: string | null; freeShipMin: number; flat: number }) {
+/** Methods switched on in Shopify Payments (Settings → Payments). */
+const PAY_METHODS = ["Visa", "Mastercard", "Amex", "Shop Pay", "Apple Pay", "Google Pay"];
+
+export function CheckoutPanel({ freeShipMin, flat, guaranteeDays, supportEmail }: { freeShipMin: number; flat: number; guaranteeDays: number; supportEmail: string }) {
   const { lines, total, ready } = useCart();
   const [ack, setAck] = useState(false);
   const [error, setError] = useState(false);
@@ -192,6 +195,13 @@ export function CheckoutPanel({ shopify = false, wooBase, freeShipMin, flat }: {
   }
   const tracked = useRef(false);
 
+  // Coming back from Shopify with the browser's Back button restores this page as it was: unlock the button.
+  useEffect(() => {
+    const reset = () => setBusy(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
   useEffect(() => {
     if (!ready || !lines.length || tracked.current) return;
     tracked.current = true;
@@ -212,22 +222,19 @@ export function CheckoutPanel({ shopify = false, wooBase, freeShipMin, flat }: {
           I have read the product warnings and the <a href="/medical-disclaimer/" target="_blank">health disclaimer</a>. I will check with my doctor if I am pregnant, nursing, taking medication or have a medical condition.
         </label>
         {error && <p className="nn-form-error" role="alert">Please confirm you have read the product warnings.</p>}
-        {shopify ? (
-          <>
-            <button type="button" className="nn-btn nn-btn--lg nn-btn--block" onClick={goToShopify} disabled={busy} aria-busy={busy}>
-              {busy ? "Opening secure checkout…" : "Continue to secure payment"}
-            </button>
-            {payError && <p className="nn-form-error" role="alert">{payError}</p>}
-          </>
-        ) : wooBase ? (
-          <button type="button" className="nn-btn nn-btn--lg nn-btn--block" onClick={() => (ack ? (window.location.href = wooCheckoutUrl(wooBase, lines)) : setError(true))}>
-            Continue to secure payment
-          </button>
-        ) : (
-          <div className="nn-callout">
-            <p><strong>Checkout opens soon.</strong> Payments are not connected yet. Set <code>SHOPIFY_STORE_DOMAIN</code> and <code>SHOPIFY_STOREFRONT_TOKEN</code> in Vercel to turn them on.</p>
-          </div>
-        )}
+        <button type="button" className="nn-btn nn-btn--lg nn-btn--block" onClick={goToShopify} disabled={busy} aria-busy={busy}>
+          {busy ? "Opening secure checkout…" : <><Icon name="lock" size={20} /> Continue to secure payment</>}
+        </button>
+        {payError && <p className="nn-form-error" role="alert">{payError}</p>}
+        <p className="ev-pay-note">You&apos;ll enter your address and pay on Shopify&apos;s encrypted checkout. Any sales tax is shown there before you pay.</p>
+        <ul className="ev-pay-methods" aria-label="Accepted payment methods">
+          {PAY_METHODS.map((m) => <li key={m}>{m}</li>)}
+        </ul>
+        <ul className="ev-checkout-trust">
+          <li><Icon name="shield" size={20} /> <span><Link href="/refund-policy/">{guaranteeDays}-day money-back guarantee</Link> on your first order</span></li>
+          <li><Icon name="truck" size={20} /> <span>Usually ships in 1–2 business days, with tracking. <Link href="/shipping-policy/">Shipping details</Link></span></li>
+          <li><Icon name="heart" size={20} /> <span>Questions? <a href={`mailto:${supportEmail}`}>{supportEmail}</a></span></li>
+        </ul>
       </aside>
     </div>
   );

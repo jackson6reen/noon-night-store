@@ -55,5 +55,12 @@
 .nn-checkout .nn-callout { background: var(--ev-cream-2); border-radius: var(--ev-radius-sm); padding: 14px 16px; font-size: .95rem; }
 .nn-checkout .nn-callout p { margin: 0; }
 .nn-safety-ack { display: block; }
+.nn-checkout__box .nn-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ev-pay-note { margin: 0; font-size: .92rem; color: var(--ev-muted); }
+.ev-pay-methods { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-pay-methods li { border: 1px solid var(--ev-line); border-radius: 6px; padding: 4px 9px; font-size: .82rem; font-weight: 700; }
+.ev-checkout-trust { list-style: none; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--ev-line); display: grid; gap: 10px; font-size: .95rem; }
+.ev-checkout-trust li { display: flex; gap: 10px; align-items: flex-start; }
+.ev-checkout-trust svg { flex: none; margin-top: 2px; }
 .nn-form-error { color: var(--ev-coral-text); font-weight: 700; margin: 0; }
 @media (max-width: 860px) { .nn-checkout { grid-template-columns: 1fr; } }

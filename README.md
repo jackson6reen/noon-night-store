@@ -39,7 +39,7 @@ Push to `main` and Vercel redeploys in about a minute. Push to any other branch 
 - Next.js 16, fully static (every page is prerendered from `wordpress/setup` at build time).
 - Same URLs as WordPress: `/product/<slug>/`, `/product-category/<slug>/`, `/<page-or-post>/`.
 - **Hidden from Google** (`noindex` + `robots.txt`), so it never competes with the real site's rankings. Set `SITE_INDEXABLE=1` in Vercel only if this ever becomes the live store.
-- Checkout: set `WOOCOMMERCE_URL` in Vercel. The cart is handed to WooCommerce's Stripe checkout through the `evenly-core` plugin (`/?nn_cart=SKU:QTY,...`). Without it, checkout shows a preview notice.
+- Checkout: `/checkout` sends the cart to Shopify hosted checkout (`lib/shopify.ts`). Orders are fulfilled by Supliful. Kits show "Coming soon" until they exist in Shopify.
 - **Buy 2, get 1 free** runs in both front ends with the same rule: every 3rd single formula is free (the cheapest), and bundles are excluded. On WordPress it's a server-side cart fee (`evenly-core/includes/offer.php`); turn it on or off and rename it in Settings → Evenly.
 
 ## Images
@@ -62,7 +62,6 @@ npm run dev        # http://localhost:3000
 ## Environment variables (Vercel)
 | Name | Effect |
 |---|---|
-| `SHOPIFY_STORE_DOMAIN` | e.g. `evenly-xxxx.myshopify.com`: checkout goes to Shopify (Shopify Payments → Supliful). Products are matched by SKU |
-| `SHOPIFY_STOREFRONT_TOKEN` | Storefront API public access token from Shopify's Headless channel |
-| `WOOCOMMERCE_URL` | e.g. `https://shop.yourdomain.com`: checkout hands the cart to WooCommerce |
+| `SHOPIFY_STORE_DOMAIN` | Optional. Overrides the default store in `lib/shopify.ts`. Products are matched by SKU |
+| `SHOPIFY_STOREFRONT_TOKEN` | Optional. Storefront API public token (checkout works without it) |
 | `SITE_INDEXABLE` | `1` = allow search engines (leave unset for a preview) |

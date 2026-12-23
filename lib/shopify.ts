@@ -5,24 +5,26 @@
  * orders, and the Supliful connection. Products are matched by SKU, so the SKUs
  * in Shopify must match the ones in wordpress/setup/data/products.json (EV-CYCLE, EV-KIT-GUT, ...).
  *
- * Env vars (Vercel → Project → Settings → Environment Variables):
- *   SHOPIFY_STORE_DOMAIN       e.g. evenly-xxxx.myshopify.com
+ * Works with no env vars: products and carts are readable through Shopify's tokenless
+ * Storefront API. Optional overrides (Vercel → Settings → Environment Variables):
+ *   SHOPIFY_STORE_DOMAIN       another store, e.g. evenly-xxxx.myshopify.com
  *   SHOPIFY_STOREFRONT_TOKEN   Storefront API public access token (Headless channel)
  */
 
 const API_VERSION = "2025-10";
 
-export const shopifyEnabled = () => Boolean(process.env.SHOPIFY_STORE_DOMAIN && process.env.SHOPIFY_STOREFRONT_TOKEN);
+const DEFAULT_DOMAIN = "bhhnjh-ua.myshopify.com";
+const storeDomain = () => (process.env.SHOPIFY_STORE_DOMAIN || DEFAULT_DOMAIN).replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 type GqlError = { message: string };
 
 async function storefront<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
-  const domain = process.env.SHOPIFY_STORE_DOMAIN!.replace(/^https?:\/\//, "").replace(/\/$/, "");
-  const res = await fetch(`https://${domain}/api/${API_VERSION}/graphql.json`, {
+  const token = process.env.SHOPIFY_STOREFRONT_TOKEN;
+  const res = await fetch(`https://${storeDomain()}/api/${API_VERSION}/graphql.json`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Shopify-Storefront-Access-Token": process.env.SHOPIFY_STOREFRONT_TOKEN!,
+      ...(token ? { "X-Shopify-Storefront-Access-Token": token } : {}),
     },
     body: JSON.stringify({ query, variables }),
     cache: "no-store",

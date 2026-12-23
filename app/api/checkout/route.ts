@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { CheckoutError, createCheckout, shopifyEnabled } from "@/lib/shopify";
+import { CheckoutError, createCheckout } from "@/lib/shopify";
 
 /** POST { items: [{ sku, qty }] } → { url } (Shopify hosted checkout). */
 export async function POST(req: Request) {
-  if (!shopifyEnabled()) return NextResponse.json({ error: "Checkout is not connected yet." }, { status: 503 });
-
   let body: unknown;
   try {
     body = await req.json();

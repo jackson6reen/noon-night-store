@@ -65,6 +65,12 @@ export function labelVerified(p: Product): boolean {
   return Boolean(p.supplier?.label_verified);
 }
 
+/**
+ * Can be bought now. Single formulas need a verified supplier label. Kits stay "Coming soon"
+ * until each kit exists as a product in Shopify that Supliful can fulfil (EV-KIT-...).
+ */
+export const isSellable = (p: Product) => !p.isBundle && labelVerified(p);
+
 /** The count/format, shown only when it comes from a verified label. */
 export const verifiedFormat = (p: Product) => (!p.isBundle && labelVerified(p) && p.format ? p.format : null);
 
@@ -192,8 +198,7 @@ export function toCard(p: Product) {
     isBundle: p.isBundle,
     format: verifiedFormat(p),
     includesCount: p.includes?.length ?? 0,
-    /** Only products whose supplier label is verified can be bought (unverified ones show "Coming soon"). */
-    sellable: labelVerified(p),
+    sellable: isSellable(p),
   };
 }
 export type Card = ReturnType<typeof toCard>;
