@@ -19,7 +19,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
  * Set SITE_INDEXABLE=1 in Vercel only if this ever becomes the live store.
  */
 const indexable = process.env.SITE_INDEXABLE === "1";
-const siteUrl = process.env.SITE_URL ?? "https://noon-night-store.vercel.app";
+const siteUrl = process.env.SITE_URL ?? "https://www.evenlylife.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
