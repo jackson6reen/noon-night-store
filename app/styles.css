@@ -535,14 +535,15 @@ input:focus { border-color: var(--ev-green); outline: 3px solid rgba(18, 61, 56,
 .nn-drawer__backdrop { position: absolute; inset: 0; background: rgba(18, 61, 56, .4); opacity: 0; transition: opacity .25s; border: 0; padding: 0; width: 100%; cursor: pointer; }
 .nn-drawer.is-open .nn-drawer__backdrop { opacity: 1; }
 .nn-drawer__panel {
-	position: absolute; top: 0; right: 0; height: 100%; width: min(440px, 100%);
+	position: absolute; top: 0; right: 0; height: 100dvh; width: min(440px, 100%);
 	background: var(--ev-cream); padding: 20px; display: flex; flex-direction: column; gap: 12px;
 	transform: translateX(100%); transition: transform .3s ease; box-shadow: -10px 0 30px rgba(18, 61, 56, .1);
 }
 .nn-drawer.is-open .nn-drawer__panel { transform: none; }
 .nn-drawer__head { display: flex; justify-content: space-between; align-items: center; }
 .nn-drawer__head h2 { margin: 0; font-size: 1.5rem; }
-.nn-drawer__lines { flex: 1; overflow-y: auto; }
+.nn-drawer__lines { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+:root:has(.nn-drawer.is-open) { overflow: hidden; }
 .nn-drawer__empty { flex: 1; display: grid; place-content: center; gap: 16px; text-align: center; padding: 40px 0; }
 .nn-drawer__foot { border-top: 1px solid var(--ev-line); padding-top: 14px; }
 .nn-drawer__view { display: block; text-align: center; margin-top: 10px; font-size: .95rem; min-height: 44px; line-height: 44px; }
@@ -572,7 +573,8 @@ input:focus { border-color: var(--ev-green); outline: 3px solid rgba(18, 61, 56,
 .nn-checkout__box { background: var(--ev-white); border: 1px solid var(--ev-line); border-radius: var(--ev-radius); padding: 24px; height: fit-content; display: grid; gap: 16px; }
 .nn-checkout .nn-callout { background: var(--ev-cream-2); border-radius: var(--ev-radius-sm); padding: 14px 16px; font-size: .95rem; }
 .nn-checkout .nn-callout p { margin: 0; }
-.nn-safety-ack { display: block; }
+.nn-safety-ack { display: flex; gap: 12px; align-items: flex-start; }
+.nn-safety-ack input { flex: none; margin: 2px 0 0; }
 .nn-checkout__box .nn-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .ev-pay-note { margin: 0; font-size: .92rem; color: var(--ev-muted); }
 .ev-pay-methods { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -581,4 +583,18 @@ input:focus { border-color: var(--ev-green); outline: 3px solid rgba(18, 61, 56,
 .ev-checkout-trust li { display: flex; gap: 10px; align-items: flex-start; }
 .ev-checkout-trust svg { flex: none; margin-top: 2px; }
 .nn-form-error { color: var(--ev-coral-text); font-weight: 700; margin: 0; }
-@media (max-width: 860px) { .nn-checkout { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .nn-checkout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 48px; } }
+@media (max-width: 600px) {
+	.nn-drawer__panel { width: 100%; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); gap: 8px; }
+	.nn-drawer__foot { padding-top: 10px; }
+	.nn-drawer__foot .ev-totals { gap: 4px; margin-bottom: 10px; }
+	.nn-drawer__view { margin-top: 2px; }
+	.nn-drawer .nn-ship-bar { padding: 10px 12px; margin-bottom: 8px; }
+	.nn-drawer .nn-ship-bar p { margin-bottom: 6px; }
+	.nn-drawer .ev-offer-note, .nn-checkout .ev-offer-note { display: block; padding: 10px 12px; font-size: .92rem; line-height: 1.45; }
+	.nn-cart-lines__img { width: 64px; }
+	.nn-main:has(.nn-checkout) .nn-page-head { padding: 20px 0 8px; }
+	.nn-checkout h2 { font-size: 1.25rem; }
+	.nn-checkout__box { padding: 16px; grid-template-columns: minmax(0, 1fr); }
+	.nn-checkout__box .nn-btn { padding-inline: 10px; font-size: clamp(.9rem, 4.2vw, 1.02rem); }
+}

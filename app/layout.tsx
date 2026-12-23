@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     { label: "Journal", href: "/journal/" },
   ];
   return (
-    <html lang="en" className={jakarta.variable}>
+    <html lang="en" className={jakarta.variable} data-scroll-behavior="smooth">
       <body>
         <CartProvider offer={getOffer().enabled}>
           <Header nav={nav} announcement={String(business.announcement)} />

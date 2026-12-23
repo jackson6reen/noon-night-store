@@ -117,7 +117,7 @@ export function CartDrawer({ freeShipMin }: { freeShipMin: number }) {
       document.removeEventListener("keydown", onKey);
       const o = opener.current;
       const back = o && o !== document.body && document.contains(o) ? o : document.getElementById("ev-cart-button");
-      back?.focus();
+      back?.focus({ preventScroll: true }); // never move the page behind (or the next page) when closing
     };
   }, [open, setOpen]);
 
@@ -136,9 +136,11 @@ export function CartDrawer({ freeShipMin }: { freeShipMin: number }) {
           </div>
         ) : (
           <>
-            <ShippingBar min={freeShipMin} />
-            <OfferNudge />
-            <div className="nn-drawer__lines"><CartLines onNavigate={close} /></div>
+            <div className="nn-drawer__lines">
+              <ShippingBar min={freeShipMin} />
+              <OfferNudge />
+              <CartLines onNavigate={close} />
+            </div>
             <div className="nn-drawer__foot">
               <Totals />
               <Link href="/checkout/" className="nn-btn nn-btn--lg nn-btn--block" onClick={close}>Checkout</Link>
@@ -216,8 +218,8 @@ export function CheckoutPanel({ freeShipMin, flat, guaranteeDays, supportEmail }
       <aside className="nn-checkout__box">
         <Totals shipping={shipping} />
         <label className="nn-safety-ack">
-          <input type="checkbox" checked={ack} onChange={(e) => { setAck(e.target.checked); setError(false); }} />{" "}
-          I have read the product warnings and the <a href="/medical-disclaimer/" target="_blank">health disclaimer</a>. I will check with my doctor if I am pregnant, nursing, taking medication or have a medical condition.
+          <input type="checkbox" checked={ack} onChange={(e) => { setAck(e.target.checked); setError(false); }} />
+          <span>I have read the product warnings and the <a href="/medical-disclaimer/" target="_blank">health disclaimer</a>. I will check with my doctor if I am pregnant, nursing, taking medication or have a medical condition.</span>
         </label>
         {error && <p className="nn-form-error" role="alert">Please confirm you have read the product warnings.</p>}
         <button type="button" className="nn-btn nn-btn--lg nn-btn--block" onClick={goToShopify} disabled={busy} aria-busy={busy}>
