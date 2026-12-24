@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             <AddToCartForm product={card} packs={packs} preselect={p.three_pack?.preselect ? 0 : packs.length - 1} caution={p.caution} />
             <ul className="ev-ship-note">
               <li>First order covered by our <Link href="/refund-policy/">{b.guarantee_days}-day money-back guarantee</Link>. No return needed.</li>
-              <li>Usually ships from the US in 1–2 business days. <Link href="/shipping-policy/">Shipping details</Link></li>
+              <li>Usually ships from the US in 1–5 business days. <Link href="/shipping-policy/">Shipping details</Link></li>
               {!p.isBundle && offer.enabled && <li>Mix any 3 formulas and the lowest-priced one is still free.</li>}
             </ul>
             <ul className="nn-benefits">{p.benefits.slice(0, 3).map((x) => <li key={x}>{x}</li>)}</ul>

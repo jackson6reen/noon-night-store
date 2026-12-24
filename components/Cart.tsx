@@ -232,7 +232,7 @@ export function CheckoutPanel({ freeShipMin, flat, guaranteeDays, supportEmail }
         </ul>
         <ul className="ev-checkout-trust">
           <li><Icon name="shield" size={20} /> <span><Link href="/refund-policy/">{guaranteeDays}-day money-back guarantee</Link> on your first order</span></li>
-          <li><Icon name="truck" size={20} /> <span>Usually ships in 1–2 business days, with tracking. <Link href="/shipping-policy/">Shipping details</Link></span></li>
+          <li><Icon name="truck" size={20} /> <span>Usually ships in 1–5 business days, with tracking. <Link href="/shipping-policy/">Shipping details</Link></span></li>
           <li><Icon name="heart" size={20} /> <span>Questions? <a href={`mailto:${supportEmail}`}>{supportEmail}</a></span></li>
         </ul>
       </aside>
