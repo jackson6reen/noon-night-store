@@ -85,7 +85,9 @@
           "Supports muscle relaxation and nervous-system calm"
         ]
       ],
-      "warnings": "Do not exceed the recommended dose. If you have kidney disease, are pregnant or nursing, or take antibiotics, bisphosphonates or blood-pressure medication, ask your doctor before use. Keep out of reach of children.",
+      "warnings": [
+        "Do not exceed the recommended dose. If you have kidney disease, are pregnant or nursing, or take antibiotics, bisphosphonates or blood-pressure medication, ask your doctor before use. Keep out of reach of children."
+      ],
       "faq": [
         [
           "Will magnesium glycinate make me groggy?",
@@ -143,7 +145,9 @@
           "Supports relaxation"
         ]
       ],
-      "warnings": "For adults 18+. Do not take if pregnant, nursing, or trying to conceive. Ask your doctor before use if you take sedatives, antidepressants, blood thinners, immunosuppressants, diabetes or blood-pressure medication, or have an autoimmune or seizure condition. May cause drowsiness. Do not drive or operate machinery after use.",
+      "warnings": [
+        "For adults 18+. Do not take if pregnant, nursing, or trying to conceive. Ask your doctor before use if you take sedatives, antidepressants, blood thinners, immunosuppressants, diabetes or blood-pressure medication, or have an autoimmune or seizure condition. May cause drowsiness. Do not drive or operate machinery after use."
+      ],
       "faq": [
         [
           "Is it habit-forming?",
@@ -185,47 +189,79 @@
         "Helps ease occasional PMS discomfort, including mood changes and breast tenderness*",
         "Daily formula that builds over 2–3 cycles"
       ],
-      "how_to_use": "Take 2 capsules daily with food. Give it 2–3 full cycles to judge how it works for you.",
+      "how_to_use": "Take 2 capsules daily, preferably with meals, or as directed by your healthcare professional. Give it 2–3 full cycles to judge how it works for you, and check with your doctor before using it for longer.",
       "ingredients": [
         [
-          "Chasteberry (Vitex agnus-castus) fruit extract",
-          "50 mg",
-          "The most-studied herb for premenstrual comfort"
-        ],
-        [
-          "Black cohosh root",
-          "160 mg",
-          "Traditionally used for female hormonal balance"
-        ],
-        [
-          "Dong quai root",
-          "150 mg",
-          "Traditionally used in women's herbal formulas"
-        ],
-        [
-          "Red clover",
+          "Red clover aerial parts extract (1%)",
           "400 mg",
           "Plant isoflavones"
         ],
         [
-          "Sage leaf",
+          "Sage leaf extract (2.5%)",
           "200 mg",
           "Traditional women's herb"
         ],
         [
-          "Wild yam root",
-          "15 mg",
+          "Black cohosh root extract",
+          "160 mg",
+          "Traditionally used for female hormonal balance"
+        ],
+        [
+          "Dong quai root extract (1%)",
+          "150 mg",
+          "Traditionally used in women's herbal formulas"
+        ],
+        [
+          "Licorice root extract (1%)",
+          "150 mg",
+          "Traditional herb in women's blends. See Safety"
+        ],
+        [
+          "Chasteberry fruit extract (0.5%)",
+          "50 mg",
+          "The most-studied herb for premenstrual comfort"
+        ],
+        [
+          "Blessed thistle herb powder",
+          "50 mg",
           "Traditional women's herb"
+        ],
+        [
+          "Red raspberry fruit powder",
+          "50 mg",
+          "Traditional botanical"
         ],
         [
           "Soy isoflavones",
           "30 mg",
           "Plant isoflavones"
+        ],
+        [
+          "Wild yam root extract (16%)",
+          "15 mg",
+          "Traditional women's herb"
+        ],
+        [
+          "trans-Resveratrol (from Polygonum cuspidatum root)",
+          "1 mg",
+          "Plant polyphenol"
         ]
       ],
-      "three_pack": { "title": "3 bottles: one for each cycle", "preselect": true },
-      "caution": "Not for use with hormonal birth control, or if you're pregnant, nursing or trying to conceive.",
-      "warnings": "Do not use if pregnant, nursing or trying to conceive, or if you use hormonal birth control or hormone therapy. Do not use if you have, or have had, a hormone-sensitive condition (such as breast, uterine or ovarian cancer, endometriosis or fibroids), liver disease, or a bleeding disorder, or if you take blood thinners. Ask your doctor before use. Stop and see a doctor if you have abdominal pain, dark urine or yellowing of the skin or eyes.",
+      "three_pack": {
+        "title": "3 bottles: one for each cycle",
+        "preselect": true
+      },
+      "caution": "Not for use with hormonal birth control, if you're pregnant, nursing or trying to conceive, or if you have high blood pressure, heart or kidney disease. Contains soy.",
+      "warnings": [
+        "Do not use if you are pregnant, nursing or trying to conceive.",
+        "Do not use with hormonal birth control or hormone therapy. Chasteberry may make them less effective.",
+        "Do not use if you have, or have had, a hormone-sensitive condition, such as breast, uterine or ovarian cancer, endometriosis or fibroids.",
+        "Do not use if you have high blood pressure, low potassium, or heart or kidney disease. This formula contains licorice root.",
+        "Do not use if you have liver disease or a bleeding disorder, or if you take blood thinners.",
+        "Do not use if you are allergic to soy. Ask your doctor first if you are allergic to ragweed, daisies or related plants (blessed thistle).",
+        "Ask your doctor or pharmacist first if you take any medicine, especially blood pressure or heart medicine, diuretics, corticosteroids, or medicine for Parkinson's disease or psychosis.",
+        "Stop and see a doctor if you have abdominal pain, dark urine, yellowing of the skin or eyes, swelling, muscle weakness or an irregular heartbeat."
+      ],
       "faq": [
         [
           "How fast does it work?",
@@ -234,6 +270,10 @@
         [
           "Can I take it on birth control?",
           "No. Please don't combine it with hormonal birth control or hormone therapy without your doctor's OK."
+        ],
+        [
+          "Is it vegetarian? Does it contain soy?",
+          "It isn't vegetarian or vegan: the capsule is bovine gelatin. It contains soy isoflavones, so don't take it if you're allergic to soy."
         ],
         [
           "Is this for menopause?",
@@ -252,7 +292,10 @@
         "PMS shows up every month: mood swings, tender breasts, bloating",
         "You are not on hormonal birth control or hormone therapy",
         "You're up for a daily formula over 2–3 cycles"
-      ]
+      ],
+      "seo_title": "PMS Support Supplement with Chasteberry (Vitex) | Evenly Cycle",
+      "other_ingredients": "Gelatin (bovine), microcrystalline cellulose, vegetable magnesium stearate, silicon dioxide.",
+      "allergens": "Contains soy. The capsule is bovine gelatin, so it isn't vegetarian or vegan. Made in a facility that may also process milk, wheat, egg, peanuts, tree nuts, fish and shellfish."
     },
     {
       "sku": "EV-DIGEST",
@@ -264,27 +307,32 @@
       ],
       "price": 34,
       "format": "60 capsules · 30 days",
-      "tagline": "Take it with your first bite, so lunch doesn't come back at 3 p.m.",
-      "short": "A broad-spectrum digestive enzyme blend taken with meals to help break down food and relieve occasional gas and bloating.*",
-      "description": "<p>You eat a normal lunch, and by mid-afternoon your waistband is fighting you. Often the problem is food that isn't fully broken down, so it ferments into gas instead.</p><p>Evenly Digest delivers a full-spectrum enzyme blend (Makzyme-Pro) with your meal to help break down protein, fats and carbohydrates. Many women find it especially useful in the bloated days before their period.</p>",
+      "tagline": "Take it before you eat, so lunch doesn't come back at 3 p.m.",
+      "short": "A broad-spectrum digestive enzyme blend taken before meals to help break down food and relieve occasional gas and bloating.*",
+      "description": "<p>You eat a normal lunch, and by mid-afternoon your waistband is fighting you. Often the problem is food that isn't fully broken down, so it ferments into gas instead.</p><p>Evenly Digest delivers a full-spectrum enzyme blend (Makzyme-Pro), taken before your meal, to help break down protein, fats and carbohydrates. Many women find it especially useful in the bloated days before their period.</p>",
       "benefits": [
         "Helps break down protein, fats and carbohydrates*",
         "Helps relieve occasional gas and bloating after meals*",
         "Supports comfortable digestion, including pre-period bloating*"
       ],
-      "how_to_use": "Take 1 capsule with the first bite of your two largest meals.",
+      "how_to_use": "Take 1 capsule twice a day. For best results, take it 20–30 minutes before a meal, or as directed by your healthcare professional.",
       "ingredients": [
         [
-          "Makzyme-Pro digestive enzyme blend",
-          "400 mg",
-          "Broad-spectrum enzymes incl. protease (2,500 HUT)"
+          "Makzyme-Pro enzyme blend: fungal protease (from Aspergillus oryzae, Lactobacillus acidophilus, L. casei, L. plantarum), bromelain, papain, fungal lipase, fungal lactase, alpha-galactosidase",
+          "400 mg (2,500 HUT)",
+          "Helps break down protein, fat, lactose and complex carbohydrates"
         ]
       ],
-      "warnings": "Ask your doctor before use if you are pregnant or nursing, take blood thinners, or have a stomach ulcer or digestive condition. Discontinue if you experience discomfort.",
+      "warnings": [
+        "Ask your doctor before use if you are pregnant or nursing, take prescription medicine, or have a medical condition.",
+        "Do not use with blood thinners, or if you have a stomach ulcer or a bleeding disorder, unless your doctor approves. The blend contains bromelain and papain.",
+        "Do not use if you are allergic to pineapple, papaya, latex or mold-derived enzymes, or have alpha-gal syndrome. Ask your doctor first if you have galactosemia.",
+        "Stop if you have stomach pain or an allergic reaction."
+      ],
       "faq": [
         [
           "When do I take it?",
-          "Right as you start eating. Enzymes need to meet the food."
+          "20–30 minutes before a meal, twice a day. That gives the capsule time to open before the food arrives."
         ],
         [
           "Will it help with period bloating?",
@@ -301,9 +349,12 @@
       "short_name": "Digest",
       "who_for": [
         "You bloat after meals, especially lunch",
-        "You want something you take with food, not all day",
+        "You want something you take around meals, not all day",
         "Bloating gets worse in the days before your period"
-      ]
+      ],
+      "seo_title": "Digestive Enzymes for Gas & Bloating After Meals | Evenly Digest",
+      "other_ingredients": "Hypromellose (vegetable capsule), vegetable magnesium stearate, silicon dioxide, maltodextrin.",
+      "caution": "Ask your doctor first if you're pregnant or nursing, take blood thinners or any prescription medicine, or have an ulcer."
     },
     {
       "sku": "EV-FLORA",
@@ -322,20 +373,30 @@
         "Supports regularity and digestive comfort*",
         "Includes prebiotic fiber (FOS)"
       ],
-      "how_to_use": "Take 2 capsules daily with water, ideally in the morning.",
+      "how_to_use": "Take 2 capsules a day. For best results, take 1 during the day and 1 in the evening. Do not take more than 2 a day.",
       "ingredients": [
         [
-          "Probiotic blend (4 strains)",
-          "40 billion CFU",
+          "Probiotic blend: MAKTREK Bi-Pass Technology, Lactobacillus acidophilus (La-14), Bifidobacterium lactis (Bl-04), Lactobacillus plantarum (Lp-115), Lactobacillus paracasei (Lpc-37)",
+          "800 mg (40 billion CFU)",
           "Supports gut balance"
         ],
         [
-          "Fructooligosaccharides (FOS)",
+          "Complex marine polysaccharide",
+          "60 mg",
+          "Marine-derived carbohydrate"
+        ],
+        [
+          "Fructo-oligosaccharide (FOS)",
           "24 mg",
           "Prebiotic fiber that feeds good bacteria"
         ]
       ],
-      "warnings": "Ask your doctor before use if you are immunocompromised, critically ill, pregnant or nursing. Mild gas in the first days is common as your gut adjusts.",
+      "warnings": [
+        "Do not use if you are immunocompromised, critically ill or have a central line, unless your doctor approves.",
+        "Ask your doctor before use if you are pregnant or nursing, take prescription medicine, or have a medical condition.",
+        "Contains a marine-derived ingredient. Ask your doctor first if you have a fish or shellfish allergy.",
+        "Mild gas in the first days is common as your gut adjusts. Stop and see a doctor if you have a fever, severe pain or an allergic reaction."
+      ],
       "faq": [
         [
           "Do I need to refrigerate it?",
@@ -357,7 +418,11 @@
       "who_for": [
         "Your digestion feels off after antibiotics, travel or stress",
         "You want a daily probiotic with prebiotic fiber"
-      ]
+      ],
+      "seo_title": "Probiotic for Women, 40 Billion CFU with Prebiotics | Evenly Flora",
+      "other_ingredients": "Hypromellose (vegetable capsule), rice maltodextrin, L-leucine.",
+      "allergens": "Contains a marine-derived polysaccharide. If you have a fish or shellfish allergy, talk to your doctor before use.",
+      "caution": "Ask your doctor first if you're pregnant or nursing, have a weakened immune system, or have a fish or shellfish allergy."
     },
     {
       "sku": "EV-RESTORE",
@@ -369,14 +434,14 @@
       "price": 35,
       "format": "98 g powder · about 30 servings",
       "tagline": "Unflavored gut-lining support you stir into evening tea.",
-      "short": "Pure, unflavored L-glutamine powder to support a healthy intestinal lining while your body does its overnight repair work.*",
+      "short": "Unflavored L-glutamine powder to support a healthy intestinal lining, one scoop a day.*",
       "description": "<p>Your gut does a lot of its maintenance overnight. L-glutamine is the main fuel for the cells that line your intestines.</p><p>One scoop in water or herbal tea in the evening: no taste, no fuss.</p>",
       "benefits": [
         "Supports a healthy intestinal lining*",
         "Supports digestive comfort*",
         "Unflavored, mixes into any drink"
       ],
-      "how_to_use": "Mix 1 scoop (3.3 g) into water or herbal tea once daily, in the evening.",
+      "how_to_use": "Mix 1 scoop (3.3 g) into 6–8 oz of water or your favorite drink once a day.",
       "ingredients": [
         [
           "L-Glutamine",
@@ -384,7 +449,11 @@
           "Fuel for the cells lining the gut"
         ]
       ],
-      "warnings": "Do not use if you have liver or kidney disease, or a history of seizures or bipolar disorder, unless your doctor approves. Ask your doctor before use if pregnant or nursing.",
+      "warnings": [
+        "Do not use if you have liver or kidney disease, or a history of seizures or bipolar disorder, unless your doctor approves.",
+        "Ask your doctor before use if you are pregnant or nursing, being treated for cancer, take prescription medicine, or have a medical condition.",
+        "Do not use if you are sensitive to monosodium glutamate (MSG), unless your doctor approves."
+      ],
       "faq": [
         [
           "Does it taste like anything?",
@@ -402,7 +471,10 @@
       "who_for": [
         "You want simple gut-lining support you can stir into tea",
         "You'd rather take a powder than more capsules"
-      ]
+      ],
+      "seo_title": "L-Glutamine Powder for Gut Support, Unflavored | Evenly Restore",
+      "other_ingredients": "Silicon dioxide.",
+      "caution": "Not for use with liver or kidney disease, or a history of seizures or bipolar disorder, unless your doctor approves."
     },
     {
       "sku": "EV-CALM",
@@ -430,7 +502,9 @@
           "Adaptogen for everyday stress"
         ]
       ],
-      "warnings": "Do not use if pregnant or nursing. Ask your doctor before use if you have a thyroid, liver or autoimmune condition, or take thyroid medication, sedatives, immunosuppressants, diabetes or blood-pressure medication. Stop use if you notice signs of liver problems.",
+      "warnings": [
+        "Do not use if pregnant or nursing. Ask your doctor before use if you have a thyroid, liver or autoimmune condition, or take thyroid medication, sedatives, immunosuppressants, diabetes or blood-pressure medication. Stop use if you notice signs of liver problems."
+      ],
       "faq": [
         [
           "Will it make me sleepy during the day?",

@@ -10,9 +10,10 @@ function product(p: Product) {
   const lines = [`### [${p.name}](${abs(`/product/${p.slug}/`)})`, plain(p.short), ""];
   lines.push(`- Price: $${p.price.toFixed(2)}${p.format ? ` (${p.format})` : ""}`);
   if (labelVerified(p) && p.ingredients) lines.push(`- Ingredients per serving: ${p.ingredients.map(([n, d]) => `${n} ${d}`).join("; ")}`);
+  if (labelVerified(p) && p.other_ingredients) lines.push(`- Other ingredients: ${p.other_ingredients}${p.allergens ? ` ${p.allergens}` : ""}`);
   if (p.who_for) lines.push(`- May suit: ${p.who_for.join("; ")}`);
   lines.push(`- How to take: ${plain(p.how_to_use)}`);
-  if (p.warnings) lines.push(`- Who should not take it: ${plain(p.warnings)}`);
+  if (p.warnings) lines.push(`- Who should not take it: ${plain(p.warnings.join(" "))}`);
   return lines.join("\n");
 }
 

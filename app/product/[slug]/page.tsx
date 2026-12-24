@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { bundleInfo, FDA_DISCLAIMER, getBusiness, getConcern, getOffer, getProduct, getProducts, img, labelVerified, manufacturingVerified, toCard, verifiedFormat } from "@/lib/site";
+import { bundleInfo, FDA_DISCLAIMER, getBusiness, getConcern, getOffer, getProduct, getProducts, img, LABEL_CAUTION, labelVerified, manufacturingVerified, toCard, verifiedFormat } from "@/lib/site";
 import { AddToCartForm, TrackViewItem } from "@/components/AddToCart";
 import { ProductGrid, usd } from "@/components/ProductGrid";
 import { JsonLd } from "@/components/JsonLd";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   const p = getProduct((await params).slug);
   if (!p) return {};
   return {
-    title: p.name,
+    title: p.seo_title ? { absolute: p.seo_title } : p.name,
     description: p.short.replace(/\*/g, ""),
     alternates: { canonical: `/product/${p.slug}/` },
     openGraph: { title: p.name, description: p.short.replace(/\*/g, ""), images: [{ url: img(p.image), width: 1000, height: 1000, alt: `${p.name} (packaging render)` }] },
@@ -127,8 +127,10 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                         ))}
                       </tbody>
                     </table>
+                    {verified && p.other_ingredients && <p><strong>Other ingredients:</strong> {p.other_ingredients}</p>}
+                    {verified && p.allergens && <p><strong>Allergens:</strong> {p.allergens}</p>}
                     <p className="nn-small">
-                      {verified ? "Amounts come from the manufacturer's label." : "Amounts are published only from the verified label."}
+                      {verified ? "Full list and amounts as printed on the Supplement Facts label." : "Amounts are published only from the verified label."}
                       {manufacturingVerified() && " Made in the USA in a cGMP-certified facility."}
                     </p>
                   </>
@@ -149,7 +151,10 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                 {bundle ? (
                   <p>Each formula in this kit has its own warnings. Please read the Safety section on each product page before starting.</p>
                 ) : (
-                  <p>{p.warnings}</p>
+                  <>
+                    <ul>{p.warnings?.map((w) => <li key={w}>{w}</li>)}</ul>
+                    <p>{LABEL_CAUTION}</p>
+                  </>
                 )}
                 <p className="nn-small">Supplements are not a substitute for medical care. If your symptoms are severe, sudden, or getting worse, please see a doctor.</p>
               </div>

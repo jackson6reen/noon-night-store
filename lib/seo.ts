@@ -62,6 +62,11 @@ export function productLd(p: Product, sellable: boolean) {
           "@type": "OfferShippingDetails",
           shippingRate: { "@type": "MonetaryAmount", value: p.price >= Number(b.free_ship_min) ? 0 : b.flat_shipping, currency: "USD" },
           shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+            transitTime: { "@type": "QuantitativeValue", minValue: 3, maxValue: 5, unitCode: "DAY" },
+          },
         },
         hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", merchantReturnLink: abs("/refund-policy/") },
       },

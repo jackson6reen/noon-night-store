@@ -40,7 +40,12 @@ export type Product = {
   benefits: string[];
   how_to_use: string;
   ingredients?: [string, string, string][];
-  warnings?: string;
+  /** Search title; falls back to the product name. */
+  seo_title?: string;
+  /** Inactive ingredients and allergen note, as on the printed label. */
+  other_ingredients?: string;
+  allergens?: string;
+  warnings?: string[];
   faq?: Faq;
   includes?: string[];
   image: string;
@@ -223,6 +228,10 @@ export function getOffer() {
   const b = getBusiness();
   return { enabled: Boolean(b.offer_enabled), label: String(b.offer_label ?? "Buy 2, get 1 free") };
 }
+
+/** Printed on every label; shown in every Safety section. */
+export const LABEL_CAUTION =
+  "For adults 18 and over. Do not take more than the recommended dose. Keep out of reach of children. Do not use if the safety seal is damaged or missing. Store in a cool, dry place.";
 
 export const FDA_DISCLAIMER =
   "*These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.";
